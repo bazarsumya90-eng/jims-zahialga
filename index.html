@@ -4,7 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Жимс захиалга</title>
-<style>
+<style>body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  background:url("bg.jpg") center/cover;
+}
+main{
+  background:var(--bg);
+  padding:16px;
+  border-radius:10px;
+}
 :root{--bg:#f4f8ee;--card:#fff;--ink:#1d2b16;--line:#d3dfc6;--acc:#2f7d32;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#121a0f;--card:#1d2918;--ink:#eaf2e4;--line:#384a2e;--acc:#4c9a50;color-scheme:dark}}
 *{box-sizing:border-box}
