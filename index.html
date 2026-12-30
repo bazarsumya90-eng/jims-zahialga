@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Жимс захиалга</title>
+<style>
+:root{--bg:#f4f8ee;--card:#fff;--ink:#1d2b16;--line:#d3dfc6;--acc:#2f7d32;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#121a0f;--card:#1d2918;--ink:#eaf2e4;--line:#384a2e;--acc:#4c9a50;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:16px}
+main{max-width:32rem;margin:auto}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
+.ico{font-size:2rem}.name{flex:1}
+input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
+.row input{width:5rem}
+label{display:block;margin-top:12px}
+h2{color:var(--acc)}
+button{width:100%;font:inherit;font-weight:700;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:14px;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>🍎 Шинэ жимс захиалга</h1>
+<p>Хэдэн кг авахаа бичээд захиалгаа илгээнэ үү.</p>
+<div id="list"></div>
+<h2 id="sum">Нийт: 0 ₮</h2>
+<label>Нэр<input id="name"></label>
+<label>Утас<input id="phone" inputmode="tel"></label>
+<label>Хүргэх хаяг<textarea id="addr" rows="2"></textarea></label>
+<button id="send">Захиалах</button>
+<button id="copy">Захиалгыг хуулах</button>
+<p id="msg" aria-live="polite"></p>
+</main>
+<script>
+// ЭНДЭЭС ӨӨРИЙН МЭДЭЭЛЛЭЭ СОЛИНО
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxy_RHlEIqogExbEf6d-_M47UOXR6OrwLfNTGr51ULfdcfxznFWWBauEsEd_SJ9U9Ps/exec';
+const FRUITS=[
+  ['🍎','Алим',6000],
+  ['🍌','Банана',7000],
+  ['🍊','Жүрж',8000],
+  ['🍇','Усан үзэм',14000],
+  ['🍐','Лийр',9000]
+];
+const $=id=>document.getElementById(id);
+$('list').innerHTML=FRUITS.map(([i,n,p],k)=>`<div class="row"><span class="ico">${i}</span><span class="name">${n}<br>${p.toLocaleString('en-US')} ₮/кг</span><input id="q${k}" type="number" min="0" step="0.5" placeholder="кг" aria-label="${n}, кг"></div>`).join('');
+function order(){
+  let total=0;const lines=[];
+  FRUITS.forEach(([,n,p],k)=>{const q=Math.max(0,+$('q'+k).value||0);if(q){total+=q*p;lines.push(`${n} ${q} кг`)}});
+  return {total,lines};
+}
+$('list').oninput=()=>$('sum').textContent='Нийт: '+Math.round(order().total).toLocaleString('en-US')+' ₮';
+function text(){
+  const {total,lines}=order(),n=$('name').value.trim(),p=$('phone').value.trim(),a=$('addr').value.trim();
+  if(!lines.length||!n||!p||!a){$('msg').textContent='Жимс, нэр, утас, хаягаа бүрэн оруулна уу.';return null}
+  return `Захиалга: ${lines.join(', ')}. Нийт ${Math.round(total)}₮. ${n}, ${p}, ${a}`;
+}
+$('send').onclick=async()=>{
+  const t=text();if(!t)return;
+  const {total,lines}=order();
+  $('send').disabled=true;$('msg').textContent='Илгээж байна…';
+  try{
+    const res=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({name:$('name').value.trim(),phone:$('phone').value.trim(),address:$('addr').value.trim(),items:lines.join(', '),total:Math.round(total)})});
+    if(!(await res.json()).ok)throw 0;
+    $('msg').textContent='Захиалга хүлээн авлаа. Баярлалаа!';
+    document.querySelectorAll('input,textarea').forEach(e=>e.value='');
+    $('sum').textContent='Нийт: 0 ₮';
+  }catch(e){$('msg').textContent='Илгээж чадсангүй. Захиалгаа хуулаад бидэнд мессежээр явуулна уу.'}
+  $('send').disabled=false;
+};
+$('copy').onclick=async()=>{const t=text();if(!t)return;try{await navigator.clipboard.writeText(t);$('msg').textContent='Хуулагдлаа.'}catch(e){$('msg').textContent=t}};
+</script>
+</body>
+</html>
